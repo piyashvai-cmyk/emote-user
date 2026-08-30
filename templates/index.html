@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MPX PANEL</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f0f13">
+    <style>
+        :root {
+            --primary: #ff00aa;
+            --secondary: #aa00ff;
+            --accent: #ffffff;
+            --background: #140510;
+            --surface: rgba(255, 0, 170, 0.08);
+            --text: #ffe0f5;
+            --glass-border: rgba(255, 0, 170, 0.2);
+            --glow: 0 0 15px rgba(255, 0, 170, 0.5);
+        }
+
+        .theme-black-neon {
+            --primary: #ffffff;
+            --secondary: #aaaaaa;
+            --accent: #ff00ff;
+            --background: #0a0a0a;
+            --surface: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        .theme-electric-blue {
+            --primary: #00ffff;
+            --secondary: #0088ff;
+            --accent: #ffffff;
+            --background: #050a14;
+            --surface: rgba(0, 136, 255, 0.08);
+            --text: #e0f7ff;
+            --glass-border: rgba(0, 255, 255, 0.2);
+            --glow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+
+        .theme-emerald-green {
+            --primary: #00ff88;
+            --secondary: #00cc66;
+            --accent: #ffffff;
+            --background: #05140a;
+            --surface: rgba(0, 255, 136, 0.08);
+            --text: #e0fff0;
+            --glass-border: rgba(0, 255, 136, 0.2);
+            --glow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .theme-cyber-yellow {
+            --primary: #ffcc00;
+            --secondary: #ff9900;
+            --accent: #000000;
+            --background: #141005;
+            --surface: rgba(255, 204, 0, 0.08);
+            --text: #fff8e0;
+            --glass-border: rgba(255, 204, 0, 0.2);
+            --glow: 0 0 15px rgba(255, 204, 0, 0.5);
+        }
+
+        .theme-magenta-pink {
+            --primary: #ff00aa;
+            --secondary: #aa00ff;
+            --accent: #ffffff;
+            --background: #140510;
+            --surface: rgba(255, 0, 170, 0.08);
+            --text: #ffe0f5;
+            --glass-border: rgba(255, 0, 170, 0.2);
+            --glow: 0 0 15px rgba(255, 0, 170, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary), 0 0 10px var(--secondary); }
+        }
+
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glow);
+        }
+
+        .glass-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .glass-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(255, 0, 170, 0.3);
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--accent);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 170, 0.4);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100000;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 24px;
+            text-align: center;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .login-card h2 {
+            margin-bottom: 24px;
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(15, 15, 19, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .theme-select {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--primary);
+            color: var(--accent);
+        }
+
+        .nav-tabs {
+            display: flex;
+            padding: 0 20px;
+            margin-top: 20px;
+            gap: 16px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-tab.active {
+            background: var(--surface);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+            color: var(--primary);
+        }
+
+        .main-content {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            padding-bottom: 100px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .emote-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+        }
+
+        .emote-card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .emote-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), var(--glow);
+            border-color: var(--primary);
+        }
+
+        .emote-card.large {
+            padding: 20px;
+            grid-column: span 1;
+        }
+
+        @media (min-width: 768px) {
+            .emote-card.large {
+                grid-column: span 1;
+            }
+            .emote-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            }
+        }
+
+        .emote-image-wrapper {
+            width: 100%;
+            aspect-ratio: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emote-image-wrapper img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .emote-card:hover .emote-image-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .emote-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .emote-id {
+            font-size: 12px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .emote-category {
+            font-size: 11px;
+            color: var(--text);
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .execute-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--accent);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .execute-btn:hover {
+            box-shadow: 0 0 15px rgba(255, 0, 170, 0.4);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .category-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn.active {
+            background: var(--primary);
+            color: var(--accent);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        .floating-group-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--accent);
+            border: none;
+            padding: 16px 24px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 0, 170, 0.4);
+            z-index: 900;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .floating-group-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 12px 32px rgba(255, 0, 170, 0.6);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--background);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            height: 70vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--glow);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: var(--primary);
+            color: var(--accent);
+        }
+
+        .group-iframe {
+            flex: 1;
+            border: none;
+            border-radius: 0 0 16px 16px;
+            background: #000;
+            width: 100%;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(15, 15, 19, 0.95);
+            border: 1px solid var(--primary);
+            color: var(--text);
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 99999;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glow);
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .error-text {
+            color: #ff4444;
+            font-size: 14px;
+            margin-top: 12px;
+            min-height: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px 16px;
+            }
+            .header-title {
+                font-size: 18px;
+            }
+            .main-content {
+                padding: 16px;
+                padding-bottom: 100px;
+            }
+            .emote-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .floating-group-btn {
+                bottom: 20px;
+                right: 20px;
+                padding: 14px 20px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body class="theme-magenta-pink">
+
+    <div id="login-screen" class="login-screen">
+        <div class="login-card glass-card">
+            <h2>MPX PANEL</h2>
+            <div class="input-group">
+                <label for="login-username">Username</label>
+                <input type="text" id="login-username" class="glass-input" placeholder="Enter Username" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label for="login-password">Password / Key</label>
+                <input type="password" id="login-password" class="glass-input" placeholder="Enter Password / Key">
+            </div>
+            <button id="login-btn" class="primary-btn">Access Panel</button>
+            <p id="login-error" class="error-text"></p>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="logo-container">
+            <img src="https://ibb.co.com/vRVv6sJ" alt="MPX PANEL" class="logo-img" onerror="this.onerror=null; this.src='https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/909051014.png';">
+            <span class="header-title">MPX PANEL</span>
+        </div>
+        <div class="header-controls">
+            <select id="theme-selector" class="theme-select">
+                <option value="theme-black-neon">Black Neon</option>
+                <option value="theme-electric-blue">Electric Blue</option>
+                <option value="theme-emerald-green">Emerald Green</option>
+                <option value="theme-cyber-yellow">Cyber Yellow</option>
+                <option value="theme-magenta-pink" selected>Magenta Pink</option>
+            </select>
+            <button id="logout-btn" class="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="home">Home</button>
+        <button class="nav-tab" data-tab="emote">Emote</button>
+    </nav>
+
+    <main class="main-content">
+        <div id="home-view">
+            <div class="control-panel glass-card" style="padding: 20px;">
+                <div class="input-group">
+                    <label for="team-code">Team Code</label>
+                    <input type="text" id="team-code" class="glass-input" placeholder="Enter Team Code" autocomplete="off">
+                </div>
+                
+                <div class="input-group">
+                    <label for="region-select">Region</label>
+                    <select id="region-select" class="glass-input">
+                        <option value="Sylhet">Sylhet</option>
+                        <option value="BD">BD</option>
+                        <option value="IND">IND</option>
+                        <option value="PK">PK</option>
+                        <option value="BR">BR</option>
+                        <option value="US">US</option>
+                        <option value="IN">IN</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="bot-select">Select Bot</label>
+                    <select id="bot-select" class="glass-input">
+                        <option value="">Loading bots...</option>
+                    </select>
+                </div>
+
+                <div id="uid-container" style="display: flex; flex-direction: column; gap: 16px;">
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 16px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; font-size: 16px;">Quick Execute</h3>
+            <div id="home-emote-grid" class="emote-grid"></div>
+        </div>
+
+        <div id="emote-view" class="hidden">
+            <div class="category-tabs">
+                <button class="category-btn active" data-category="ALL">ALL</button>
+                <button class="category-btn" data-category="EVO">EVO</button>
+                <button class="category-btn" data-category="OLD">OLD</button>
+                <button class="category-btn" data-category="RARE">RARE</button>
+            </div>
+            <div id="emote-view-grid" class="emote-grid"></div>
+        </div>
+    </main>
+
+    <button id="group-btn" class="floating-group-btn" onclick="openGroupModal()">5-6 PERSON GROUP</button>
+
+    <div id="group-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Group Configuration</h3>
+                <button class="close-modal" onclick="closeGroupModal()">X</button>
+            </div>
+            <iframe id="group-iframe" class="group-iframe" src="about:blank"></iframe>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDPzPn7SXDQcF2UpSAB2fGpRJCe1VDQd7k",
+            authDomain: "mpx-panel.firebaseapp.com",
+            projectId: "mpx-panel",
+            storageBucket: "mpx-panel.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let selectedBot = null;
+        let isExecuting = false;
+
+        const emotes = [
+            { id: "909051014", category: "EVO", name: "Evo Emote Alpha" },
+            { id: "909050009", category: "OLD", name: "Classic Emote Beta" },
+            { id: "909051020", category: "RARE", name: "Rare Emote Gamma" },
+            { id: "909051030", category: "ALL", name: "Standard Emote Delta" },
+            { id: "909051040", category: "EVO", name: "Evo Emote Epsilon" },
+            { id: "909050015", category: "OLD", name: "Classic Emote Zeta" },
+            { id: "909051050", category: "RARE", name: "Rare Emote Eta" },
+            { id: "909051060", category: "ALL", name: "Standard Emote Theta" },
+            { id: "909051070", category: "EVO", name: "Evo Emote Iota" },
+            { id: "909050025", category: "OLD", name: "Classic Emote Kappa" }
+        ];
+
+        function playHighTechSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.1);
+                
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } catch (e) {
+                console.error("Audio play failed", e);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function generateUidInputs(apiUrl) {
+            const container = document.getElementById('uid-container');
+            container.innerHTML = '';
+            let hasUid = false;
+            
+            for (let i = 1; i <= 6; i++) {
+                if (apiUrl.includes(`{uid${i}}`)) {
+                    hasUid = true;
+                    const div = document.createElement('div');
+                    div.className = 'input-group';
+                    div.innerHTML = `
+                        <label for="uid${i}">UID ${i}</label>
+                        <input type="text" id="uid${i}" class="glass-input" placeholder="Enter UID ${i}" autocomplete="off">
+                    `;
+                    container.appendChild(div);
+                }
+            }
+            
+            if (!hasUid) {
+                container.innerHTML = '<p style="color: var(--text); opacity: 0.7; font-size: 14px; text-align: center;">No dynamic UID fields required for this bot.</p>';
+            }
+        }
+
+        async function loadBots() {
+            const botSelect = document.getElementById('bot-select');
+            botSelect.innerHTML = '<option value="">Loading bots...</option>';
+            
+            try {
+                const querySnapshot = await getDocs(collection(db, "bots"));
+                botSelect.innerHTML = '<option value="">Select a Bot</option>';
+                
+                if (querySnapshot.empty) {
+                    botSelect.innerHTML = '<option value="">No bots available</option>';
+                    return;
+                }
+                
+                querySnapshot.forEach((docSnapshot) => {
+                    const bot = docSnapshot.data();
+                    if (bot.enabled) {
+                        const option = document.createElement('option');
+                        option.value = docSnapshot.id;
+                        option.textContent = bot.name || 'Unknown Bot';
+                        option.dataset.apiUrl = bot.apiUrl || '';
+                        botSelect.appendChild(option);
+                    }
+                });
+            } catch (error) {
+                botSelect.innerHTML = '<option value="">Service unavailable</option>';
+                console.error("Bot load error:", error);
+            }
+        }
+
+        document.getElementById('bot-select').addEventListener('change', (e) => {
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            if (selectedOption && selectedOption.dataset.apiUrl) {
+                selectedBot = {
+                    id: e.target.value,
+                    name: selectedOption.textContent,
+                    apiUrl: selectedOption.dataset.apiUrl
+                };
+                generateUidInputs(selectedBot.apiUrl);
+            } else {
+                selectedBot = null;
+                document.getElementById('uid-container').innerHTML = '';
+            }
+        });
+
+        async function executeEmote(emoteId, isSecondary = false, secondaryTeamCode = null) {
+            if (isExecuting && !isSecondary) {
+                showToast('Execution already in progress');
+                return;
+            }
+            
+            if (!isSecondary) {
+                isExecuting = true;
+            }
+
+            const teamCodeInput = document.getElementById('team-code');
+            let currentTeamCode = isSecondary ? secondaryTeamCode : teamCodeInput.value.trim();
+            
+            if (!currentTeamCode) {
+                showToast('Invalid Team Code');
+                if (!isSecondary) isExecuting = false;
+                return;
+            }
+
+            if (!selectedBot) {
+                showToast('No bot selected');
+                if (!isSecondary) isExecuting = false;
+                return;
+            }
+
+            const params = new URLSearchParams();
+            params.append('team_code', currentTeamCode);
+            params.append('emote_id', emoteId);
+
+            let missingUid = false;
+            for (let i = 1; i <= 6; i++) {
+                if (selectedBot.apiUrl.includes(`{uid${i}}`)) {
+                    const uidElement = document.getElementById(`uid${i}`);
+                    const uidVal = uidElement ? uidElement.value.trim() : '';
+                    if (!uidVal) {
+                        missingUid = true;
+                    } else {
+                        params.append(`uid${i}`, uidVal);
+                    }
+                }
+            }
+
+            if (missingUid) {
+                showToast('Required UID missing');
+                if (!isSecondary) isExecuting = false;
+                return;
+            }
+
+            showToast('Execution started');
+            playHighTechSound();
+
+            try {
+                const response = await fetch(`https://maruf-king.onrender.com/app/5050/emote?${params.toString()}`);
+                if (response.ok) {
+                    showToast('Execution completed');
+                    
+                    if (!isSecondary && teamCodeInput.value.trim() === "1694161") {
+                        showToast('Secondary payload scheduled');
+                        setTimeout(() => {
+                            executeEmote(emoteId, true, "3859281");
+                        }, 2000);
+                    }
+                } else {
+                    showToast('Execution failed');
+                }
+            } catch (error) {
+                showToast('Network error');
+            } finally {
+                if (!isSecondary) {
+                    isExecuting = false;
+                }
+            }
+        }
+
+        window.triggerExecution = function(emoteId) {
+            executeEmote(emoteId);
+        };
+
+        function renderEmoteGrid(containerId, category, isLarge = false) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            const filtered = category === 'ALL' ? emotes : emotes.filter(e => e.category === category);
+            
+            filtered.forEach(emote => {
+                const card = document.createElement('div');
+                card.className = `emote-card ${isLarge ? 'large' : ''}`;
+                card.innerHTML = `
+                    <div class="emote-image-wrapper">
+                        <img src="https://cdn.jsdelivr.net/gh/ShahGCreator/icon@main/PNG/${emote.id}.png" alt="Emote ${emote.id}" loading="lazy" onerror="this.src='https://via.placeholder.com/100?text=EMOTE'">
+                    </div>
+                    <div class="emote-info">
+                        <span class="emote-id">ID: ${emote.id}</span>
+                        <span class="emote-category">${emote.category}</span>
+                    </div>
+                    <button class="execute-btn" onclick="triggerExecution('${emote.id}')">Execute</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.nav-tab[data-tab="${tab}"]`).classList.add('active');
+            
+            if (tab === 'home') {
+                document.getElementById('home-view').classList.remove('hidden');
+                document.getElementById('emote-view').classList.add('hidden');
+                document.getElementById('group-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('home-view').classList.add('hidden');
+                document.getElementById('emote-view').classList.remove('hidden');
+                document.getElementById('group-btn').classList.add('hidden');
+                renderEmoteGrid('emote-view-grid', currentCategory, true);
+            }
+        }
+
+        let currentCategory = 'ALL';
+        function filterEmotes(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === category);
+            });
+            renderEmoteGrid('emote-view-grid', category, true);
+        }
+
+        window.openGroupModal = async function() {
+            const modal = document.getElementById('group-modal');
+            const iframe = document.getElementById('group-iframe');
+            modal.classList.add('active');
+            
+            try {
+                const docRef = doc(db, "config", "group");
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists() && docSnap.data().url) {
+                    iframe.src = docSnap.data().url;
+                } else {
+                    iframe.srcdoc = '<div style="color:white;text-align:center;padding:20px;font-family:sans-serif;">Configuration unavailable</div>';
+                }
+            } catch (e) {
+                iframe.srcdoc = '<div style="color:white;text-align:center;padding:20px;font-family:sans-serif;">Failed to load configuration</div>';
+            }
+        };
+
+        window.closeGroupModal = function() {
+            const modal = document.getElementById('group-modal');
+            const iframe = document.getElementById('group-iframe');
+            modal.classList.remove('active');
+            setTimeout(() => {
+                iframe.src = 'about:blank';
+            }, 300);
+        };
+
+        document.getElementById('theme-selector').addEventListener('change', (e) => {
+            document.body.className = e.target.value;
+            localStorage.setItem('mpx_theme', e.target.value);
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('mpx_session');
+            window.location.reload();
+        });
+
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const password = document.getElementById('login-password').value;
+            if (password === '7XMARUF10XPIYASH') {
+                const deviceId = window.crypto.randomUUID ? window.crypto.randomUUID() : 'device-' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('mpx_session', JSON.stringify({ 
+                    authenticated: true, 
+                    timestamp: Date.now(),
+                    deviceId: deviceId
+                }));
+                document.getElementById('login-screen').style.display = 'none';
+                showToast('Authentication successful');
+            } else {
+                document.getElementById('login-error').textContent = 'Invalid credentials';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeGroupModal();
+            }
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+        });
+
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => filterEmotes(btn.dataset.category));
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('mpx_theme') || 'theme-magenta-pink';
+            document.body.className = savedTheme;
+            document.getElementById('theme-selector').value = savedTheme;
+
+            const session = localStorage.getItem('mpx_session');
+            if (session) {
+                try {
+                    const parsed = JSON.parse(session);
+                    if (parsed.authenticated) {
+                        document.getElementById('login-screen').style.display = 'none';
+                    }
+                } catch (e) {
+                    localStorage.removeItem('mpx_session');
+                }
+            }
+
+            loadBots();
+            renderEmoteGrid('home-emote-grid', 'ALL', false);
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js')
+                        .then(registration => {
+                            console.log('SW registered:', registration.scope);
+                        })
+                        .catch(error => {
+                            console.log('SW registration failed:', error);
+                        });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
